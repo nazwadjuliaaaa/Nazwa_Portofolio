@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nazwa Djulia | Portfolio</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+    <style>
+        /* --- GLOBAL VARIABLES --- */
+        :root {
+            --bg-dark: #02040a; 
+            --bg-card: rgba(15, 23, 42, 0.6);
+            --text-main: #ffffff;
+            --text-muted: #cbd5e1;
+            --accent-cyan: #22d3ee; 
+            --accent-purple: #7c3aed;
+            --font-main: 'Plus Jakarta Sans', sans-serif;
+            --font-code: 'JetBrains Mono', monospace;
+        }
+
+        /* --- RESET & BASE --- */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            background-color: var(--bg-dark) !important;
+            font-family: var(--font-main);
+            color: var(--text-main);
+            overflow-x: hidden;
+            min-height: 100vh;
+            margin: 0;
+            position: relative;
+        }
+
+        /* Helpers */
+        .text-white { color: #ffffff !important; }
+        .text-info { color: var(--accent-cyan) !important; }
+        .text-muted { color: #94a3b8 !important; }
+
+        /* Padding agar judul section tidak tertutup navbar saat discroll */
+        section, #about, #experience, #projects, #contact {
+            scroll-margin-top: 100px;
+        }
+
+        /* --- BACKGROUND PATTERN --- */
+        .bg-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background-image: radial-gradient(#1e293b 1px, transparent 1px);
+            background-size: 30px 30px;
+            opacity: 0.4;
+            mask-image: radial-gradient(circle at center, black 40%, transparent 100%);
+            -webkit-mask-image: radial-gradient(circle at center, black 40%, transparent 100%);
+        }
+
+        /* --- NAVBAR (STICKY & GLASS) --- */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 1rem 0;
+            background: rgba(2, 4, 10, 0.85) !important;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.5rem;
+            color: white !important;
+        }
+        .brand-accent { color: var(--accent-cyan); }
+        .nav-link {
+            color: #cbd5e1 !important;
+            font-weight: 500;
+            font-size: 0.95rem;
+            margin-left: 1.5rem;
+            transition: color 0.3s;
+        }
+        .nav-link:hover { color: var(--accent-cyan) !important; }
+        
+        .btn-talk {
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            border-radius: 50px;
+            padding: 8px 24px;
+            font-size: 0.9rem;
+            margin-left: 2rem;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        .btn-talk:hover {
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+            background: rgba(34, 211, 238, 0.1);
+        }
+
+        /* --- SOCIAL SIDEBAR --- */
+        .social-sidebar {
+            position: fixed;
+            left: 40px;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            z-index: 100;
+        }
+        .social-sidebar a {
+            color: var(--text-muted);
+            font-size: 1.3rem;
+            transition: all 0.3s;
+        }
+        .social-sidebar a:hover {
+            color: var(--accent-cyan);
+            transform: translateY(-3px);
+        }
+        .social-line {
+            width: 1px;
+            height: 80px;
+            background-color: rgba(255,255,255,0.2);
+            margin-top: 10px;
+        }
+
+        /* --- HERO SECTION --- */
+        .hero-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding-top: 5rem;
+            position: relative;
+        }
+        .tagline-wrapper {
+            display: inline-block;
+            background: rgba(6, 182, 212, 0.1);
+            border-radius: 4px;
+            margin-bottom: 1.5rem;
+            position: relative;
+            border-left: 4px solid var(--accent-cyan);
+        }
+        .tagline-text {
+            font-family: var(--font-code);
+            color: var(--accent-cyan);
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 8px 16px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .cursor-blink { animation: blink 1s infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        .hero-title {
+            font-size: 4rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            letter-spacing: -1px;
+        }
+        .hero-desc {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+            max-width: 550px;
+            margin-bottom: 2.5rem;
+        }
+        .btn-project {
+            background-color: var(--accent-cyan);
+            color: #0f172a;
+            font-weight: 700;
+            padding: 14px 32px;
+            border-radius: 50px;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-decoration: none;
+        }
+        .btn-project:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px -5px rgba(34, 211, 238, 0.5);
+            color: #0f172a;
+        }
+
+        /* --- 3D PHOTO CARD --- */
+        .card-container {
+            position: relative;
+            width: 320px;
+            height: 450px;
+            margin: 0 auto;
+            perspective: 1000px;
+        }
+        .photo-card {
+            width: 100%;
+            height: 100%;
+            border-radius: 24px;
+            background-size: cover;
+            background-position: center top;
+            /* GANTI FOTO ANDA DI SINI */
+            background-image: url('foto.jpg'); 
+            position: relative;
+            transform: rotateY(-12deg) rotateX(5deg) rotateZ(-2deg);
+            transform-style: preserve-3d;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            transition: transform 0.5s ease;
+            z-index: 2;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .card-glow {
+            position: absolute;
+            top: 10%; left: 10%;
+            width: 80%; height: 80%;
+            background: linear-gradient(45deg, var(--accent-purple), var(--accent-cyan));
+            filter: blur(60px);
+            opacity: 0.5;
+            z-index: 1;
+            transform: rotateY(-12deg) translateZ(-50px);
+            animation: pulse-glow 4s infinite alternate;
+        }
+        @keyframes pulse-glow {
+            from { opacity: 0.4; filter: blur(50px); }
+            to { opacity: 0.6; filter: blur(70px); }
+        }
+        .role-badge {
+            position: absolute;
+            bottom: 25px; left: 20px; right: 20px;
+            padding: 16px;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transform: translateZ(20px);
+        }
+        .role-label {
+            font-family: var(--font-code);
+            font-size: 0.7rem;
+            color: var(--accent-cyan);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+            display: block;
+        }
+        .role-text {
+            color: white;
+            font-weight: 700;
+            font-size: 0.95rem;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .status-dot {
+            width: 8px; height: 8px;
+            background-color: #22c55e;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #22c55e;
+        }
+
+        /* --- CARDS (Service, Stats, Chart) --- */
+        .feature-card, .stat-card, .chart-card, .experience-card, .project-card {
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.6));
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+        .feature-card:hover, .stat-card:hover, .project-card:hover, .experience-card:hover {
+            border-color: rgba(34, 211, 238, 0.3);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .icon-box {
+            width: 50px; height: 50px;
+            background-color: rgba(34, 211, 238, 0.1);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 1.5rem;
+            color: var(--accent-cyan);
+            font-size: 1.5rem;
+        }
+        
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: white;
+        }
+        .section-divider {
+            width: 60px; height: 4px; background: #22d3ee; margin: 10px auto 40px auto; border-radius: 2px;
+        }
+
+        /* --- EXPERIENCE SPECIFIC --- */
+        .badge-custom {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            padding: 5px 12px;
+            border-radius: 50px;
+            background: rgba(34, 211, 238, 0.1);
+            color: #22d3ee;
+            border: 1px solid rgba(34, 211, 238, 0.2);
+            text-transform: uppercase;
+        }
+        .date-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            background: #0f172a;
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+            white-space: nowrap;
+        }
+        .experience-desc {
+            border-left: 3px solid #22d3ee;
+            padding-left: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: #cbd5e1;
+            line-height: 1.7;
+            font-size: 0.95rem;
+        }
+        .org-desc {
+            border-left: 3px solid #7c3aed; /* Ungu */
+            padding-left: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: #cbd5e1;
+            line-height: 1.7;
+            font-size: 0.95rem;
+        }
+        .tech-pill {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            color: #ffffff;
+            display: flex; align-items: center; gap: 8px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* --- PROJECT SPECIFIC --- */
+        .project-icon {
+            width: 50px; height: 50px;
+            background: rgba(34, 211, 238, 0.1);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem;
+            color: #22d3ee;
+            margin-bottom: 1.5rem;
+        }
+        .tech-tag {
+            font-size: 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+            color: #ffffff !important;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Responsive */
+        @media (max-width: 991px) {
+            .hero-title { font-size: 3rem; text-align: center; }
+            .hero-desc { margin: 0 auto 2rem; text-align: center; }
+            .hero-section { flex-direction: column; text-align: center; justify-content: center; }
+            .tagline-wrapper { margin-top: 2rem; margin-right: auto; margin-left: auto; }
+            .social-sidebar { display: none; }
+            .card-container { margin-top: 60px; }
+            .navbar-collapse { background: #02040a; padding: 1rem; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); margin-top: 10px; }
+            .btn-talk { margin: 1rem 0 0 0; display: block; text-align: center; }
+        }
+    </style>
+  </head>
+  
+  <body>
+
+    <div class="bg-pattern"></div>
+
+    <div class="social-sidebar">
+        <a href="https://linkedin.com/in/nazwa-djulia" target="_blank"><i class="bi bi-linkedin"></i></a>
+        <a href="http://instagram.com/nazwajulia_/" target="_blank"><i class="bi bi-instagram"></i></a>
+        <a href="https://github.com/nazwadjuliaaaa" target="_blank"><i class="bi bi-github"></i></a>
+        <a href="mailto:nazwadjulia24@gmail.com"><i class="bi bi-envelope"></i></a>
+        <div class="social-line"></div>
+    </div>
+
+    <nav class="navbar navbar-expand-lg">
+      <div class="container">
+        <a class="navbar-brand" href="#">
+          My<span class="brand-accent">Portofolio</span>
+        </a>
+        
+        <button class="navbar-toggler bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+          <ul class="navbar-nav align-items-center">
+            <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+            <li class="nav-item"><a class="nav-link" href="#experience">Experience</a></li>
+            <li class="nav-item"><a class="nav-link" href="#projects">Projects</a></li>
+            <li class="nav-item">
+                <a href="#contact" class="btn-talk">Let's Talk</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <div class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                
+                <div class="col-lg-7">
+                    <div class="tagline-wrapper">
+                        <div class="tagline-text">
+                            HI I'M..<span class="cursor-blink">_</span>
+                        </div>
+                    </div>
+
+                    <h1 class="hero-title">
+                        Nazwa Djulia
+                    </h1>
+
+                    <p class="hero-desc">
+                        Mahasiswa Informatika dari Universitas Al-Azhar Indonesia (IPK 3.59). Memiliki keahlian dasar dalam desain UI/UX, pengolahan, dan analisis data. Berpengalaman mengembangkan website sederhana dengan pendekatan berorientasi pengguna.
+                    </p>
+
+                    <a href="#projects" class="btn-project">
+                        View Projects <i class="bi bi-rocket-takeoff-fill"></i>
+                    </a>
+                </div>
+
+                <div class="col-lg-5 position-relative">
+                    <div class="card-container">
+                        <div class="card-glow"></div>
+                        
+                        <div class="photo-card">
+                            <div class="role-badge">
+                                <span class="role-label">CURRENT ROLE</span>
+                                <div class="role-text">
+                                    <span class="status-dot"></span>
+                                    Informatics Student
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div id="about" class="container py-5 mt-5">
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="icon-box"> <i class="bi bi-palette"></i> </div>
+                    <h3 class="feature-title fw-bold text-white h5">UI/UX Design</h3>
+                    <p class="small text-muted">Merancang antarmuka aplikasi dan website yang user-oriented dengan fokus pada usability menggunakan Figma.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="icon-box"> <i class="bi bi-bar-chart-line"></i> </div>
+                    <h3 class="feature-title fw-bold text-white h5">Data Analytics</h3>
+                    <p class="small text-muted">Kemampuan memproses dan menganalisis data untuk insight bisnis menggunakan Python, Google Colab, dan Excel.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="icon-box"> <i class="bi bi-laptop"></i> </div>
+                    <h3 class="feature-title fw-bold text-white h5">Web Development</h3>
+                    <p class="small text-muted">Mengembangkan website terstruktur menggunakan HTML, CSS, PHP, dan MySQL untuk solusi bisnis UMKM.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-5 align-items-center mt-4">
+            <div class="col-lg-6">
+                <h2 class="section-title mb-4">About & Achievements</h2>
+                <p class="text-muted mb-5" style="line-height: 1.8;">
+                    Mahasiswa Informatika UAI dengan IPK <strong>3.59</strong>. Berpengalaman sebagai Humas di HMIF UAI dan Petugas KPPS. Telah menyelesaikan proyek akademik seperti "Smart Finance AI-Based" dan Website Kasir. Memiliki kemampuan komunikasi publik dan kerja sama tim yang kuat.
+                </p>
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="stat-card">
+                            <div class="display-5 fw-bold text-info">3.59</div>
+                            <div class="small text-muted font-monospace">GPA SCORE</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="stat-card">
+                            <div class="display-5 fw-bold text-info">5+</div>
+                            <div class="small text-muted font-monospace">KEY PROJECTS</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="stat-card">
+                            <div class="display-5 fw-bold text-info">10+</div>
+                            <div class="small text-muted font-monospace">TOOLS MASTERED</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="stat-card">
+                            <div class="display-5 fw-bold text-info">2+</div>
+                            <div class="small text-muted font-monospace">ORGANIZATIONS</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="chart-card">
+                    <div class="small text-info font-monospace mb-3">COMPETENCY MATRIX</div>
+                    <div id="competencyChart"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="experience" class="container py-5 mb-5">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold text-white display-6">Professional Journey</h2>
+            <div class="section-divider"></div>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+            <div class="col-lg-10">
+                <div class="experience-card">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start mb-3">
+                        <div>
+                            <h3 class="text-white fw-bold mb-2 h4">University Ambassador</h3>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <span class="badge-custom">Public Relations</span>
+                                <span class="badge-custom">Marketing</span>
+                            </div>
+                        </div>
+                        <div class="date-badge mt-3 mt-md-0"> <i class="bi bi-clock me-2"></i>Nov 2023 - Present </div>
+                    </div>
+                    <div class="company-name mb-4"> <i class="bi bi-building-fill text-info"></i> Universitas Al Azhar Indonesia </div>
+                    <div class="experience-desc">
+                        <p class="mb-2">Menjadi representasi utama universitas dalam menyambut mahasiswa baru dan menjembatani komunikasi.</p>
+                        <ul class="mb-0 small ps-3">
+                            <li>Memberikan informasi akurat mengenai program akademik kepada calon mahasiswa.</li>
+                            <li>Mengumpulkan feedback dari mahasiswa untuk evaluasi layanan.</li>
+                            <li>Membantu proses onboarding dan registrasi mahasiswa baru.</li>
+                        </ul>
+                    </div>
+                    <div class="mt-auto d-flex gap-2 flex-wrap">
+                        <span class="tech-pill">Public Speaking</span>
+                        <span class="tech-pill">Mentoring</span>
+                        <span class="tech-pill">Communication</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-10">
+                <div class="experience-card">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start mb-3">
+                        <div>
+                            <h3 class="text-white fw-bold mb-2 h4">Anggota KPPS</h3>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <span class="badge-custom">Government</span>
+                                <span class="badge-custom">Administration</span>
+                            </div>
+                        </div>
+                        <div class="date-badge mt-3 mt-md-0"> <i class="bi bi-clock me-2"></i>Jan 2024 - Feb 2024 </div>
+                    </div>
+                    <div class="company-name mb-4"> <i class="bi bi-building-fill text-info"></i> Komisi Pemilihan Umum (KPU) </div>
+                    <div class="experience-desc">
+                        <p class="mb-2">Bertanggung jawab atas kelancaran proses pemungutan suara dan integritas data.</p>
+                        <ul class="mb-0 small ps-3">
+                            <li>Mengelola dokumen sensitif dan administrasi pemilih dengan akurasi tinggi.</li>
+                            <li>Melakukan koordinasi tim dalam lingkungan kerja formal dengan tekanan waktu tinggi.</li>
+                            <li>Melayani masyarakat dari beragam latar belakang secara profesional.</li>
+                        </ul>
+                    </div>
+                    <div class="mt-auto d-flex gap-2 flex-wrap">
+                        <span class="tech-pill">Administration</span>
+                        <span class="tech-pill">Coordination</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-5 pt-4 g-4 justify-content-center">
+            <div class="col-12 mb-2 text-center text-lg-start">
+                <div class="col-lg-10 mx-auto">
+                    <h3 class="text-white fw-bold d-flex align-items-center h4">
+                        <i class="bi bi-briefcase-fill text-info me-3"></i> Organization and Experience
+                    </h3>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="experience-card">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h4 class="text-white fw-bold mb-1 h5">Staff Hubungan Masyarakat</h4>
+                        <span class="badge bg-dark border border-secondary text-muted" style="font-size: 0.65rem;">Present</span>
+                    </div>
+                    <div class="company-name mb-3 text-muted small"> <i class="bi bi-people-fill text-info me-2"></i> HMIF UAI </div>
+                    <div class="org-desc">
+                        <p class="mb-2">Mengelola komunikasi internal & eksternal serta membangun citra positif himpunan.</p>
+                        <ul class="mb-0 small ps-3">
+                            <li>Merancang strategi publikasi media sosial.</li>
+                            <li>Membuat konten visual kegiatan himpunan.</li>
+                            <li>Menjadi jembatan aspirasi anggota.</li>
+                        </ul>
+                    </div>
+                    <div class="mt-auto pt-2 d-flex flex-wrap gap-2">
+                        <span class="tech-pill">Social Media</span>
+                        <span class="tech-pill">Advocacy</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="experience-card">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h4 class="text-white fw-bold mb-1 h5">Bendahara - FORTEX 5.0</h4>
+                        <span class="badge bg-dark border border-secondary text-muted" style="font-size: 0.65rem;">Program Kerja</span>
+                    </div>
+                    <div class="company-name mb-3 text-muted small"> <i class="bi bi-wallet2 text-success me-2"></i> HMIF UAI </div>
+                    <div class="org-desc">
+                        <p class="mb-2">Bertanggung jawab atas pengelolaan keuangan acara yang transparan.</p>
+                        <ul class="mb-0 small ps-3">
+                            <li>Menyusun Rencana Anggaran Biaya (RAB).</li>
+                            <li>Mencatat arus kas masuk dan keluar.</li>
+                            <li>Menyusun laporan pertanggungjawaban (LPJ).</li>
+                        </ul>
+                    </div>
+                    <div class="mt-auto pt-2 d-flex flex-wrap gap-2">
+                        <span class="tech-pill">Finance</span>
+                        <span class="tech-pill">Accounting</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="projects" class="container py-5 mb-5">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold display-6" style="color: #ffffff;">Featured Projects</h2>
+            <div class="section-divider"></div>
+            <p style="color: #cbd5e1; max-width: 600px; margin: 0 auto;">
+                Kumpulan proyek akademik dan kreatif mencakup pengembangan web, desain UI/UX, dan analisis sistem.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="project-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="project-icon"> <i class="bi bi-robot"></i> </div>
+                        <div class="d-flex gap-2">
+                            <a href="https://github.com/nazwadjuliaaaa/SmartFinance" target="_blank" class="btn btn-sm btn-dark border-secondary rounded-pill px-3" style="color:#fff"><i class="bi bi-github"></i> Code</a>
+                            <a href="https://smartfinance-rose.vercel.app/" target="_blank" class="btn btn-sm btn-info text-dark rounded-pill px-3 fw-bold"><i class="bi bi-box-arrow-up-right"></i> Demo</a>
+                        </div>
+                    </div>
+                    <h3 class="h4 fw-bold mb-2 text-white">Smart Finance AI-Based</h3>
+                    <p class="small mb-4 text-muted">Website manajemen keuangan cerdas dengan Gemini API. Fitur pencatatan arus kas dan analisis performa bisnis.</p>
+                    <div class="mt-auto d-flex flex-wrap gap-2">
+                        <span class="tech-pill">Flutter</span>
+                        <span class="tech-pill">Gemini API</span>
+                        <span class="tech-pill">Supabase</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="project-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="project-icon" style="color: #f59e0b; background: rgba(245, 158, 11, 0.1);"> <i class="bi bi-shop"></i> </div>
+                        <a href="https://drive.google.com/drive/folders/13eYVY0biTlwXrjWdqS0JRTnBxxo2cAn1?usp=sharing" target="_blank" class="btn btn-sm btn-outline-warning rounded-pill px-3">View <i class="bi bi-folder2-open"></i></a>
+                    </div>
+                    <h3 class="h4 fw-bold mb-2 text-white">System Cashier Taberu Bento</h3>
+                    <p class="small mb-4 text-muted">Sistem kasir web untuk transaksi harian, stok bahan baku, dan laporan pendapatan. Multi-user Admin & Owner.</p>
+                    <div class="mt-auto d-flex flex-wrap gap-2">
+                        <span class="tech-pill">PHP</span>
+                        <span class="tech-pill">MySQL</span>
+                        <span class="tech-pill">HTML/CSS</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="project-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="project-icon" style="color: #ec4899; background: rgba(236, 72, 153, 0.1);"> <i class="bi bi-palette"></i> </div>
+                        <a href="https://drive.google.com/drive/folders/1oZNQNzXlo3slD7grPm9kg5wgSoHploZa?usp=sharing" target="_blank" class="btn btn-sm btn-outline-light rounded-pill px-3" style="color: #ec4899; border-color: #ec4899;">Design</a>
+                    </div>
+                    <h4 class="h5 fw-bold mb-2 text-white">Wanna Healthy App</h4>
+                    <p class="small mb-4 text-muted">Desain UI/UX aplikasi kesehatan berbasis AR untuk deteksi kesehatan via pemindaian wajah.</p>
+                    <div class="mt-auto d-flex flex-wrap gap-2">
+                        <span class="tech-pill">Figma</span>
+                        <span class="tech-pill">UI/UX</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="project-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="project-icon" style="color: #8b5cf6; background: rgba(139, 92, 246, 0.1);"> <i class="bi bi-controller"></i> </div>
+                        <a href="https://drive.google.com/file/d/147EYKvPjRvMiZj1sOmkWmVSo23-CY1j2/view?usp=sharing" target="_blank" class="btn btn-sm btn-outline-light rounded-pill px-3" style="color: #8b5cf6; border-color: #8b5cf6;">Prototype</a>
+                    </div>
+                    <h4 class="h5 fw-bold mb-2 text-white">Scavenger Hunt App</h4>
+                    <p class="small mb-4 text-muted">Prototipe aplikasi permainan edukatif interaktif untuk Program Kreativitas Mahasiswa (PKM).</p>
+                    <div class="mt-auto d-flex flex-wrap gap-2">
+                        <span class="tech-pill">Prototyping</span>
+                        <span class="tech-pill">PKM</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="project-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="project-icon" style="color: #10b981; background: rgba(16, 185, 129, 0.1);"> <i class="bi bi-diagram-3"></i> </div>
+                        <a href="https://drive.google.com/file/d/1DZHo8rfTcnZ_23t0awZtAiqAlO9vSeUy/view?usp=sharing" target="_blank" class="btn btn-sm btn-outline-light rounded-pill px-3" style="color: #10b981; border-color: #10b981;">Doc</a>
+                    </div>
+                    <h4 class="h5 fw-bold mb-2 text-white">Sistem Perpustakaan</h4>
+                    <p class="small mb-4 text-muted">Rancangan analisis dan desain sistem informasi manajemen perpustakaan yang efisien.</p>
+                    <div class="mt-auto d-flex flex-wrap gap-2">
+                        <span class="tech-pill">System Analysis</span>
+                        <span class="tech-pill">Documentation</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="contact" class="container py-5 mb-5 text-center">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <h2 class="fw-bold display-6 mb-3 text-white">Let's Collaborate</h2>
+                <p class="text-muted mb-5 lead">Open for Data Analyst & BI opportunities.</p>
+                
+                <a href="mailto:nazwadjulia24@gmail.com" class="btn btn-light rounded-pill px-5 py-3 fw-bold d-inline-flex align-items-center gap-2" style="font-size: 1.1rem;">
+                    <i class="bi bi-envelope-fill"></i> Email Me
+                </a>
+
+                <div class="d-flex justify-content-center gap-4 mt-5">
+                    <a href="https://linkedin.com/in/nazwa-djulia" target="_blank" class="text-white fs-4"><i class="bi bi-linkedin"></i></a>
+                    <a href="http://instagram.com/nazwajulia_/" target="_blank" class="text-white fs-4"><i class="bi bi-instagram"></i></a>
+                    <a href="https://github.com/nazwadjuliaaaa" target="_blank" class="text-white fs-4"><i class="bi bi-github"></i></a>
+                </div>
+
+                <div class="mt-5 small text-muted">
+                    &copy; 2026 Nazwa Djulia. All rights reserved.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Chart
+        var options = {
+          series: [{
+            name: 'Skill Level',
+            data: [80, 75, 85, 90, 85, 70]
+          }],
+          chart: { height: 350, type: 'radar', toolbar: { show: false }, fontFamily: 'Plus Jakarta Sans, sans-serif' },
+          xaxis: {
+            categories: ['Web Dev', 'Python/SQL', 'UI/UX Design', 'Public Speaking', 'Team Work', 'Management'],
+            labels: { show: true, style: { colors: Array(6).fill('#cbd5e1'), fontSize: '11px', fontFamily: 'Plus Jakarta Sans, sans-serif' } }
+          },
+          stroke: { show: true, width: 2, colors: ['#22d3ee'] },
+          fill: { opacity: 0.2, colors: ['#22d3ee'] },
+          markers: { size: 4, colors: ['#22d3ee'], strokeColors: '#0f172a', strokeWidth: 2 },
+          yaxis: { show: false },
+          plotOptions: { radar: { polygons: { strokeColors: 'rgba(255,255,255,0.1)', connectorColors: 'rgba(255,255,255,0.1)' } } },
+          tooltip: { theme: 'dark' }
+        };
+        var chart = new ApexCharts(document.querySelector("#competencyChart"), options);
+        chart.render();
+
+        // Parallax
+        document.addEventListener('mousemove', (e) => {
+            const card = document.querySelector('.photo-card');
+            const glow = document.querySelector('.card-glow');
+            if(window.innerWidth > 991 && card) {
+                const xAxis = (window.innerWidth / 2 - e.pageX) / 40;
+                const yAxis = (window.innerHeight / 2 - e.pageY) / 40;
+                card.style.transform = `rotateY(${-12 + xAxis}deg) rotateX(${5 + yAxis}deg) rotateZ(-2deg)`;
+                glow.style.transform = `rotateY(${-12 + xAxis}deg) translateZ(-50px)`;
+            }
+        });
+    </script>
+  </body>
+</html>
